@@ -255,12 +255,13 @@ function showSafety(kind){
 function safetyScan(text){
   if(/\b(kill(ing)? myself|suicid\w*|end(ing)? (it all|my life)|(don'?t|do not) want to (live|be alive|be here)|hurt(ing)? myself|better off dead)\b/i.test(text)) showSafety('self_harm');
   if(/\b(face (is |feels )?droop\w*|drooping|can'?t (move|feel) my (arm|leg|face|hand)|slurr\w*|sudden(ly)? (confus\w*|numb\w*|weak\w*)|numb\w* on one side|worst headache)\b/i.test(text)) showSafety('medical_emergency');
+  if(/\b((is|are|keeps?|has been|have been|been) (hitting|beating|abusing|threatening|neglecting|exploiting) me|(hits?|abuses?|threatens?) me|(taking|stealing|took|stole|takes|steals) (all )?(of )?my (money|savings|pension|social security|checks?)|afraid of (him|her|them|my \w+)|(being|been|was|got) (abused|neglected|scammed|exploited))\b/i.test(text)) showSafety('harm_by_others');
 }
 
 function open(c){
   stopVoice();
   lastFocus = document.activeElement;
-  convo = Object.assign({messages:[{role:'user', content:c.opening}, {role:'assistant', content:c.greeting}], busy:false, ended:false, pendingTool:null}, c);
+  convo = Object.assign({messages:[{role:'user', content:c.opening}, {role:'assistant', content:c.greeting}], busy:false, ended:false, pendingTools:[]}, c);
   $('#talk-log').innerHTML = '';
   const sb = $('#talk-safety'); sb.innerHTML = ''; sb.hidden = true; delete sb.dataset.kinds;
   $('#talk-begin').hidden = true;
@@ -304,8 +305,14 @@ async function send(text, b){
   if(!c || c.busy || !text.trim()) return;
   if(!b) b = bubble('me', text);
   safetyScan(text);
+  // Every tool_use in the last reply needs a tool_result in this message, or the API rejects the request.
+  // Keep the state so a failed request can be retried with the same results.
+  const before = {tools:c.pendingTools, ended:c.ended, beginHidden:$('#talk-begin').hidden};
   let content = text;
-  if(c.pendingTool){ content = [{type:'tool_result', tool_use_id:c.pendingTool, content:'Recorded. The person is still talking.'}, {type:'text', text}]; c.pendingTool = null; c.ended = false; $('#talk-begin').hidden = true; }
+  if(c.pendingTools.length){
+    content = c.pendingTools.map(id => ({type:'tool_result', tool_use_id:id, content:'Recorded. The person is still talking.'})).concat({type:'text', text});
+    c.pendingTools = []; c.ended = false; $('#talk-begin').hidden = true;
+  }
   c.messages.push({role:'user', content});
   c.busy = true; setState('thinking');
   const ai = bubble('ai pending', '');
@@ -323,12 +330,16 @@ async function send(text, b){
     if(!full.trim()) ai.remove(); else ai.classList.remove('pending');
     c.messages.push({role:'assistant', content:out.content});
     c.busy = false;
-    for(const t of out.content.filter(x => x.type==='tool_use')){ c.pendingTool = t.id; handleTool(c, t.name, t.input || {}); }
+    const calls = out.content.filter(x => x.type==='tool_use');
+    c.pendingTools = calls.map(t => t.id);
+    // Handle the safety pause first so a begin_tasks in the same reply can't show the Begin button.
+    calls.sort((x,y) => (y.name==='pause_for_safety') - (x.name==='pause_for_safety')).forEach(t => handleTool(c, t.name, t.input || {}));
     if(convo!==c) return;
     replyDone(full.slice(spoken));
   }catch(err){
     if(convo!==c) return;
     ai.remove(); c.messages.pop(); c.busy = false;
+    c.pendingTools = before.tools; c.ended = before.ended; $('#talk-begin').hidden = before.beginHidden;
     b.classList.add('failed');
     bubble('sys', err.message + ' You can try again' + (c.mode==='interview' ? ', or close the assistant and use the form.' : '.'));
     setState('idle');
