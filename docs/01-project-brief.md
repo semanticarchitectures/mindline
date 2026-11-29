@@ -8,10 +8,10 @@ Mindline is a 10-minute, self-administered cognitive check-in that runs in a web
 An optional voice assistant built on Claude talks with the person before the tasks, answers questions during them, and helps explain the results screen.
 
 ## Audience and status
-- **Audience:** a **demo** for showing the concept. It is not available to the public. The original idea was public self-screening; this was narrowed on 2026-11-11.
-- **Status:** working prototype.
-  - `main` holds the five-task check-in.
-  - Pull request #1 (`voice-assistant`) adds the voice assistant. As of 2026-11-29 it is open and unmerged. It has been tested against a simulated API stream, but not yet against the live Claude API or with real speech input.
+- **Purpose:** an **agent-design showcase**. It shows that an AI agent can make cognitive testing warmer and more human while staying within limits enforced in code: no diagnosis, no judgment, and tests given the same way every time. The tests are the vehicle; the agent is the subject (decided 2026-11-29).
+- **Audience:** invited people using it remotely on the web, plus live presentations. It is not open to the public.
+- **Status:** working prototype. `main` has the five-task check-in and the voice assistant (#1), plus the project docs (#2). The assistant has been tested only against a simulated API stream, not yet against the live API or with real speech.
+- **Next:** the plan in `05-architecture.md`: stabilize, then restructure to Vite and TypeScript, then the technician agent.
 - **Not:** a medical device, a diagnostic tool, or clinically validated.
 
 ## Repository: github.com/semanticarchitectures/mindline
@@ -52,8 +52,12 @@ An optional voice assistant built on Claude talks with the person before the tas
 | 2026-11-07 | Monetization explored and set aside for the demo. Ruled out: ads, selling data, and selling to insurers or employers. Plausible later: grants, licensing to senior-serving organizations, a paid tier. |
 | 2026-11-11 | Add an open-ended voice assistant that asks for the person's own view of how they're doing and never diagnoses. Demo only. Cloud AI is acceptable with disclosure. |
 | 2026-11-29 | Reviewed the scientific basis of the tasks and settled on the "agent as technician" design (see `04-agent-design`). Created this project to keep Mindline separate from acquisition work. |
+| 2026-11-29 | The main purpose is an agent-design showcase. Success means the limits are visibly enforced and evaluations show zero guardrail violations, not clinical validity. |
+| 2026-11-29 | Remote web use by invited people. This requires the server-side proxy, invite codes, spending limits and a first run that needs no help. |
+| 2026-11-29 | Move to Vite and TypeScript (no UI framework) with CI. Proposed: host app and proxy as one Cloudflare Worker (see `05-architecture`). |
+| 2026-11-29 | Voice quality undecided. Speech goes behind a swappable adapter, and a phase 0 comparison decides. |
 
-## Backlog (proposed priority)
+## Backlog (proposed priority; phases in `05-architecture.md`)
 1. **Prove PR #1 works.** Test it against the live API and with real speech in Chrome and Safari, then merge.
 2. **Agent as technician** (`04-agent-design`):
    - Practice rounds with scripted re-explanations
@@ -70,7 +74,8 @@ An optional voice assistant built on Claude talks with the person before the tas
 10. **Lower-latency voice** (speech-to-speech) for spoken tasks such as digit span.
 
 ## Open questions
-- Who sees the demo, and in what setting: in person or remote?
+- Feedback from remote sessions without analytics: an opt-in transcript share, or a plain feedback form? (See `05-architecture`.)
+- Final domain, which must be chosen before the first invitee because browser storage is tied to it.
 - Should cross-session memory of conversations be kept? If so, where, and how does the person consent?
 - Which voice stack should it use: browser Web Speech with Claude as now, or a speech-to-speech model?
 - Will we ever pursue validation, for example with a university partner? That would decide how much rigor the backlog items need now.
