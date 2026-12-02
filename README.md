@@ -35,5 +35,7 @@ Note: `localStorage` is tied to the origin, so changing the domain resets everyo
 ## Hosting
 GitHub Pages: Settings → Pages → Deploy from branch → `main` / root.
 
+AWS Amplify: connect the repo and Amplify reads `amplify.jsonc`. There is no build; it publishes only `index.html`, `assistant.js` and `fonts/`. If you use the demo proxy, add the Amplify URL to `ALLOWED_ORIGIN` in `worker/wrangler.toml`.
+
 ## Fonts
 Atkinson Hyperlegible and Literata, both SIL Open Font License 1.1 (see `fonts/`).

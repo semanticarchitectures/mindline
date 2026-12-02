@@ -1,0 +1,16 @@
+// AWS Amplify (Gen 3) app config.
+// Mindline is a static page with no package.json, so there is nothing to
+// install. The build copies only the files the browser needs into dist/,
+// so docs/, worker/ and any local secrets never get published.
+{
+  "name": "mindline",
+  "env": {
+    "production": {},
+    "preview": {}
+  },
+  "deploy": {
+    "install": "echo 'No dependencies to install'",
+    "build": "mkdir -p dist && cp index.html assistant.js dist/ && cp -R fonts dist/",
+    "output_directory": "dist"
+  }
+}
