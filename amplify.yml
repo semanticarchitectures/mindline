@@ -1,0 +1,18 @@
+# AWS Amplify Hosting build spec.
+# Mindline is a static page with no package.json, so there is no npm install
+# and no build. The build step copies only the files the browser needs into
+# dist/, so docs/, worker/ and any local secrets never get published.
+version: 1
+frontend:
+  phases:
+    build:
+      commands:
+        - mkdir -p dist
+        - cp index.html assistant.js dist/
+        - cp -R fonts dist/
+  artifacts:
+    baseDirectory: dist
+    files:
+      - '**/*'
+  cache:
+    paths: []
